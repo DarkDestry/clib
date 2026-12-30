@@ -20,7 +20,16 @@ public class Svc {
     public static Automation Automation { get; private set; } = null!;
     public static SheetManager SheetManager { get; private set; } = null!;
 
-    internal static NavmeshIPC Navmesh { get; private set; } = null!;
+    public static NavigationProvider NavigationProvider { get; set; } = NavigationProvider.Auto;
+    // Auto prefers vnavmesh, falling back to MappingTheRealm when only it is available
+    public static NavigationProvider ActiveNavigation => NavigationProvider switch {
+        NavigationProvider.Auto => !Vnavmesh.IsAvailable && MappingTheRealm.IsAvailable ? NavigationProvider.MappingTheRealm : NavigationProvider.vnavmesh,
+        var provider => provider,
+    };
+
+    internal static INavigationIPC Navmesh => ActiveNavigation is NavigationProvider.MappingTheRealm ? MappingTheRealm : Vnavmesh;
+    private static NavmeshIPC Vnavmesh { get; set; } = null!;
+    private static MappingTheRealmIPC MappingTheRealm { get; set; } = null!;
     internal static WindowSystem Windows { get; private set; } = null!;
 
     private static readonly ConcurrentDictionary<Type, object> Singletons = new();
@@ -49,7 +58,8 @@ public class Svc {
 
     internal static void Init(IDalamudPluginInterface pi, object pluginInstance, CLibModule modules) {
         pi.Create<Svc>();
-        Navmesh = new();
+        Vnavmesh = new();
+        MappingTheRealm = new();
         Windows = new();
 
         pi.UiBuilder.Draw += Windows.Draw;

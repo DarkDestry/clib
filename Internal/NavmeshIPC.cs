@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 namespace clib.Internal;
 
-internal class NavmeshIPC {
+internal class NavmeshIPC : INavigationIPC {
     private readonly ICallGateSubscriber<bool> _navIsReady;
     private readonly ICallGateSubscriber<float> _navBuildProgress;
     private readonly ICallGateSubscriber<bool> _navPathfindInProgress;
